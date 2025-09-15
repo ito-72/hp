@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Portfolio — Opening Rush</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1115; --fg:#eef2f6; --muted:#9aa4b2;
+    --radius:16px;
+  }
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--fg);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
+    background: radial-gradient(1200px 600px at 100% -10%, rgba(105,183,255,.12), transparent 60%),
+                radial-gradient(1000px 500px at 0% 120%, rgba(255,140,105,.10), transparent 60%),
+                var(--bg);
+  }
+
+  /* ===== HERO（オープニング） ===== */
+  .hero{ position:relative; min-height:100svh; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .stage{
+    position:relative; width:min(1200px, 92vw); aspect-ratio:16/9; border-radius:var(--radius);
+    overflow:hidden; background:#0b0d12; box-shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+
+  /* ラッシュ画像（クロスフェード） */
+  .stage img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block;
+    opacity:0; transform:scale(1.02);
+    transition: opacity .32s linear, transform 1.4s ease;
+    will-change:opacity,transform;
+  }
+  .stage img.show{ opacity:1; transform:scale(1.00); }
+  .stage img.deep{ transition: opacity 1.4s ease, transform 1.6s ease; } /* キーショット深め */
+
+  /* ===== 中央ロゴ（筆記体） ===== */
+  .logo-overlay{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+  }
+  .logo-overlay .name{
+    font-family: "Great Vibes", cursive;
+    color:#fff; text-shadow: 0 6px 30px rgba(0,0,0,.45);
+    opacity:0; transform: scale(.86);
+    /* ラッシュ全体で “小→大” に */
+    transition: opacity .5s ease, transform 2.2s cubic-bezier(.2,.6,.2,1);
+    will-change: transform, opacity;
+    /* 可変サイズ（スマホ～PC） */
+    font-size: clamp(28px, 8vw, 86px);
+    letter-spacing:.02em;
+  }
+  .logo-overlay .name.show{ opacity:.95; transform: scale(1.08); }
+  .logo-overlay .name.fade-out{ opacity:0; transform: scale(1.00); transition: opacity .5s ease, transform .5s ease; }
+
+  /* ===== Skip ===== */
+  .skip{
+    position:absolute; right:16px; bottom:16px; z-index:10;
+    border:1px solid rgba(255,255,255,.2);
+    background: rgba(17,20,28,.65); color:var(--fg);
+    padding:10px 14px; border-radius:12px; backdrop-filter: blur(8px);
+    font-weight:600; letter-spacing:.02em; cursor:pointer;
+  }
+  .skip:hover{ background: rgba(17,20,28,.85); }
+
+  /* ===== メニュー（下から & 左→右で「ふぉん…ふぉん…ふぉん」） ===== */
+  .menu-wrap{
+    position: fixed; left:0; right:0; bottom:0;
+    display:flex; justify-content:center; pointer-events:none;
+    padding: 0 16px 24px; opacity:0; transform: translateY(16px);
+    transition: opacity .55s ease, transform .55s ease;
+  }
+  .menu{
+    pointer-events:auto; display:flex; gap:12px; flex-wrap:wrap;
+    background: rgba(18,22,30,.6); border:1px solid rgba(255,255,255,.12);
+    padding:12px; border-radius:14px; backdrop-filter: blur(10px);
+  }
+  .menu a{
+    text-decoration:none; color:var(--fg);
+    padding:12px 18px; border-radius: 12px; border:1px solid rgba(255,255,255,.14);
+    font-weight:700; letter-spacing:.06em; text-transform: uppercase;
+    opacity:0; transform: translateY(10px) scale(.98);
+    transition: opacity .5s ease, transform .5s ease, border-color .3s ease, background .3s ease;
+  }
+  .menu a:hover{ border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.06); }
+
+  /* 全体が準備OK → 土台をフェードアップ */
+  .is-ready .menu-wrap{ opacity:1; transform: translateY(0); }
+
+  /* 各リンクを左→右の順で遅延フェード（= ディゾルブ＋軽い浮き） */
+  .is-ready .menu a { opacity:1; transform: translateY(0) scale(1); }
+  .is-ready .menu a:nth-child(1){ transition-delay:.05s; }
+  .is-ready .menu a:nth-child(2){ transition-delay:.22s; }
+  .is-ready .menu a:nth-child(3){ transition-delay:.39s; }
+
+  /* モーション控えめ */
+  @media (prefers-reduced-motion: reduce){
+    .stage img, .menu-wrap, .menu a, .logo-overlay .name{ transition:none !important }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+  <div class="stage" id="stage" aria-label="opening slideshow">
+    <!-- 2レイヤーでクロスフェード -->
+    <img id="layerA" alt="">
+    <img id="layerB" alt="">
+    <!-- 筆記体ロゴ -->
+    <div class="logo-overlay" aria-hidden="true">
+      <div class="name" id="logoName">chihiro&nbsp;umehara</div>
+    </div>
+    <!-- Skip -->
+    <button class="skip" id="skipBtn" aria-label="Skip intro">Skip</button>
+  </div>
+</section>
+
+<!-- メニュー -->
+<div class="menu-wrap" id="menuWrap" aria-hidden="true">
+  <nav class="menu" aria-label="primary">
+    <a href="#profile">Profile</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</div>
+
+<script>
+/* =========================================================
+ * Opening Rush（遅め）→ Key Shot（深めディゾルブ）→
+ * ロゴは中央で小→大、メニューは左→右で順番フェード
+ * =======================================================*/
+
+/* ---- 画像（.jpg） ---- */
+const RUSH_IMAGES = Array.from({length:10}, (_,i)=> `${i+1}.jpg`);
+const KEY_IMAGE   = '11.jpg';     // キーショット
+
+/* ---- テンポ調整 ---- */
+const RUSH_INTERVAL_MS = 220;     // ← ラッシュ“少し遅め”
+const KEY_FADE_MS      = 1400;    // ← ディゾルブ深め
+const MENU_DELAY_AFTER_KEY = Math.max(220, KEY_FADE_MS - 260); // キー後の“溜め”
+
+/* ---- 要素 ---- */
+const root     = document.documentElement;
+const stage    = document.getElementById('stage');
+const imgA     = document.getElementById('layerA');
+const imgB     = document.getElementById('layerB');
+const skipBtn  = document.getElementById('skipBtn');
+const menuWrap = document.getElementById('menuWrap');
+const logoName = document.getElementById('logoName');
+
+/* ---- プリロード（1枚目＋キーだけ先に） ---- */
+function preload(src){ return new Promise(res=>{ const im=new Image(); im.onload=()=>res(true); im.onerror=()=>res(false); im.src=src; }); }
+async function preloadMinimum(){ await Promise.all([preload(RUSH_IMAGES[0]), preload(KEY_IMAGE)]); }
+
+/* ---- reduced motion? ---- */
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- メニュー表示 ---- */
+function showMenu(){
+  root.classList.add('is-ready');
+  menuWrap.setAttribute('aria-hidden','false');
+  // ロゴはふっと消す（演出を切り替え）
+  logoName.classList.add('fade-out');
+}
+
+/* ---- キーショット表示 ---- */
+function showKeyAndMenu(){
+  const top = imgA.classList.contains('show') ? imgB : imgA;
+  const back= top===imgA ? imgB : imgA;
+  top.classList.remove('show','deep'); back.classList.remove('show','deep');
+  back.src = KEY_IMAGE;
+  back.classList.add('deep','show');  // 深めディゾルブ
+  setTimeout(showMenu, MENU_DELAY_AFTER_KEY);
+}
+
+/* ---- ラッシュ再生 ---- */
+async function playRush(){
+  await preloadMinimum();
+
+  // ロゴを小→大で表示開始
+  logoName.classList.add('show');
+
+  if(prefersReduced){
+    imgA.src = KEY_IMAGE; imgA.classList.add('show'); showMenu(); return;
+  }
+
+  let useA = true;
+  imgA.src = RUSH_IMAGES[0];
+  imgA.classList.add('show');
+
+  for(let i=1; i<RUSH_IMAGES.length; i++){
+    await new Promise(r=>setTimeout(r, RUSH_INTERVAL_MS));
+    const next = RUSH_IMAGES[i];
+    const top = useA ? imgB : imgA;
+    const back= useA ? imgA : imgB;
+    top.classList.remove('show','deep');
+    top.src = next;
+    top.classList.add('show');
+    back.classList.remove('show','deep');
+    useA = !useA;
+  }
+
+  // ラスト：キーショット（深め）
+  await new Promise(r=>setTimeout(r, RUSH_INTERVAL_MS));
+  const top = useA ? imgB : imgA;
+  const back= useA ? imgA : imgB;
+  top.classList.remove('show','deep');
+  top.src = KEY_IMAGE;
+  top.classList.add('deep','show');
+  back.classList.remove('show','deep');
+
+  // ちょい“溜め”→メニュー（左→右で順番）
+  setTimeout(showMenu, MENU_DELAY_AFTER_KEY);
+}
+
+/* ---- Skip ---- */
+function skipIntro(){
+  imgA.classList.remove('show','deep'); imgB.classList.remove('show','deep');
+  imgA.src = KEY_IMAGE; imgA.classList.add('show');
+  logoName.classList.add('fade-out');
+  showMenu();
+}
+
+/* ---- 画像エラー時は即スキップ ---- */
+window.addEventListener('error', (e)=>{ if(e.target.tagName==='IMG'){ skipIntro(); } }, true);
+
+/* ---- イベント ---- */
+skipBtn.addEventListener('click', skipIntro);
+
+/* ---- 起動 ---- */
+playRush();
+</script>
+
+<!-- ダミーのアンカー -->
+<section id="profile" style="height:60vh"></section>
+<section id="gallery" style="height:60vh"></section>
+<section id="contact" style="height:60vh"></section>
+
+</body>
+</html>
